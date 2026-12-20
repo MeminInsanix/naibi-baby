@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ropa-01",
+    "name": "Vestido y Romper de Algodón (0 a 5 años)",
+    "category": "Ropa (0 a 5 años)",
+    "price": 450,
+    "stock": 10,
+    "description": "Tela suave y fresca ideal para el clima de Honduras. Disponible desde recién nacido hasta 5 años.",
+    "badge": "Más vendido",
+    "image": "https://images.unsplash.com/photo-1522771930-78848d9293e8?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    "id": "ropa-02",
+    "name": "Traje de Baño con Protección Solar + Sombrero",
+    "category": "Ropa (0 a 5 años)",
+    "price": 520,
+    "stock": 4,
+    "description": "Conjunto playero cómodo y ligero con sombrero a juego para proteger a tu bebé del sol.",
+    "badge": "Últimas unidades",
+    "image": "https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    "id": "lactancia-01",
+    "name": "Extractor de Leche Portátil Manos Libres",
+    "category": "Lactancia y Mamás",
+    "price": 1450,
+    "stock": 6,
+    "description": "Extractor silencioso, recargable y portátil para mayor comodidad en casa o fuera de ella.",
+    "badge": "Recomendado",
+    "image": "https://images.unsplash.com/photo-1555252333-9f8e92e65df9?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    "id": "lactancia-02",
+    "name": "Set de Biberones (Pepitos) y Frascos de Almacenamiento",
+    "category": "Lactancia y Mamás",
+    "price": 680,
+    "stock": 0,
+    "description": "Libres de BPA, ideales para almacenar leche materna de forma segura.",
+    "badge": "Agotado",
+    "image": "https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    "id": "juguete-01",
+    "name": "Juguete Sensorial Montessori de Madera",
+    "category": "Juguetes Montessori",
+    "price": 320,
+    "stock": 14,
+    "description": "Estimula la motricidad fina, el agarre y la curiosidad natural desde los primeros meses.",
+    "badge": "Nuevo",
+    "image": "https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    "id": "juguete-02",
+    "name": "Peluche Suave Compañero de Sueño",
+    "category": "Juguetes Montessori",
+    "price": 390,
+    "stock": 8,
+    "description": "Textura ultra suave e hipoalergénica para acompañar las siestas de tu bebé.",
+    "badge": "",
+    "image": "https://images.unsplash.com/photo-1566004100631-35d015d6a491?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    "id": "accesorio-01",
+    "name": "Lentes de Sol Flexibles para Bebé",
+    "category": "Accesorios y Temporada",
+    "price": 240,
+    "stock": 12,
+    "description": "Armazón flexible resistente a caídas con protección UV400.",
+    "badge": "",
+    "image": "https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=600&q=80"
+  },
+  {
+    "id": "accesorio-02",
+    "name": "Set Navideño / Suéter Festivo Infantil",
+    "category": "Accesorios y Temporada",
+    "price": 590,
+    "stock": 3,
+    "description": "Edición especial de temporada para fotos familiares y celebraciones.",
+    "badge": "Edición limitada",
+    "image": "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80"
+  }
+]

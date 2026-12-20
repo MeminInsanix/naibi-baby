@@ -1,0 +1,6 @@
+.*
+!.gitignore
+/skills/
+data/skills/
+skills-lock.json
+Thumbs.db
