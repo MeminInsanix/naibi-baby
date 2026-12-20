@@ -224,11 +224,11 @@
               <textarea name="description" rows="2" placeholder="Detalles de talla, material..."></textarea>
             </label>
             <div class="form-grid">
-              <label>Subir foto del producto
-                <input type="file" name="image_file" accept="image/*" />
+              <label>Subir foto(s) del producto
+                <input type="file" name="image_file" accept="image/*" multiple />
               </label>
-              <label>O pegar enlace (URL) de imagen
-                <input type="url" name="image_url" placeholder="https://..." />
+              <label>O pegar enlace(s) de imagen (separados por coma)
+                <input type="text" name="image_url" placeholder="https://..., https://..." />
               </label>
             </div>
             <button type="submit" class="btn btn-primary">Guardar producto</button>

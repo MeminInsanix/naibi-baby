@@ -17,6 +17,7 @@
   let activeCategory = "Todas";
   let searchQuery = "";
   let currentUser = null;
+  let carouselTimer = null;
   const cart = new Map();
 
   const categoryFiltersEl = document.getElementById("category-filters");
@@ -222,6 +223,10 @@
     });
 
     productGridEl.innerHTML = "";
+    if (carouselTimer) {
+      clearInterval(carouselTimer);
+      carouselTimer = null;
+    }
     catalogStatusEl.textContent = `Mostrando ${filtered.length} productos.`;
 
     if (filtered.length === 0) {
@@ -229,17 +234,20 @@
       return;
     }
 
+    const carousels = [];
+
     filtered.forEach((product) => {
       const available = getAvailableStock(product);
       const stockInfo = getStockInfo(available);
       const hasOffer = product.offer_price && product.offer_price < product.price;
       const badgeText = hasOffer ? "Oferta" : product.badge;
+      const productImages = (Array.isArray(product.images) && product.images.length ? product.images : [product.image]).map(safeUrl);
 
       const card = document.createElement("article");
       card.className = "product-card";
       card.innerHTML = `
         <div class="product-image-wrap">
-          <img src="${escapeHtml(safeUrl(product.image))}" alt="${escapeHtml(product.name)}" loading="lazy" />
+          <img src="${escapeHtml(productImages[0])}" alt="${escapeHtml(product.name)}" loading="lazy" />
           ${badgeText ? `<span class="product-badge">${escapeHtml(badgeText)}</span>` : ""}
         </div>
         <div class="product-body">
@@ -259,9 +267,22 @@
         </div>
       `;
 
+      if (productImages.length > 1) {
+        carousels.push({ imgEl: card.querySelector("img"), images: productImages, index: 0 });
+      }
+
       card.querySelector(".add-to-cart-btn").addEventListener("click", () => addToCart(product.id));
       productGridEl.appendChild(card);
     });
+
+    if (carousels.length > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      carouselTimer = setInterval(() => {
+        carousels.forEach((c) => {
+          c.index = (c.index + 1) % c.images.length;
+          c.imgEl.src = c.images[c.index];
+        });
+      }, 4000);
+    }
   };
 
   // --- Cart ---
@@ -490,17 +511,23 @@
     e.preventDefault();
     if (!sb || !isAdmin()) return;
     const fd = new FormData(adminProductForm);
-    let imageUrl = (fd.get("image_url") || "").toString().trim();
-    const file = fd.get("image_file");
+    const imagesList = [];
 
-    if (file && file.size > 0) {
-      const filePath = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+    const files = adminProductForm.querySelector('input[name="image_file"]')?.files || [];
+    for (const file of files) {
+      if (file.size <= 0) continue;
+      const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
       const { error: uploadErr } = await sb.storage.from("product-images").upload(filePath, file);
-      if (uploadErr) return showAdminFeedback("Error al subir la imagen.");
-      imageUrl = sb.storage.from("product-images").getPublicUrl(filePath).data.publicUrl;
+      if (uploadErr) return showAdminFeedback("Error al subir una de las imágenes.");
+      imagesList.push(sb.storage.from("product-images").getPublicUrl(filePath).data.publicUrl);
     }
 
-    if (!imageUrl) return showAdminFeedback("Sube una foto o pega un enlace de imagen.");
+    const rawUrls = (fd.get("image_url") || "").toString();
+    rawUrls.split(/[\s,]+/).map((u) => u.trim()).filter(Boolean).forEach((u) => {
+      if (/^https?:\/\//i.test(u)) imagesList.push(u);
+    });
+
+    if (imagesList.length === 0) return showAdminFeedback("Sube al menos una foto o pega un enlace válido.");
 
     const { error } = await sb.from("products").insert({
       name: fd.get("name"),
@@ -510,12 +537,13 @@
       stock: Number(fd.get("stock")),
       badge: fd.get("badge") || "",
       description: fd.get("description") || "",
-      image: imageUrl
+      image: imagesList[0],
+      images: imagesList
     });
 
     if (error) return showAdminFeedback("Error al guardar producto.");
     adminProductForm.reset();
-    showAdminFeedback("Producto agregado al catálogo.");
+    showAdminFeedback(`Producto agregado con ${imagesList.length} foto(s).`);
     await loadData();
     renderAdminLists();
   });
