@@ -627,6 +627,29 @@
   }
 
   const init = async () => {
+    const introLoader = document.getElementById("intro-loader");
+    const introImg = document.getElementById("intro-lamb-anim");
+    const skipIntroBtn = document.getElementById("skip-intro-btn");
+    if (introLoader && introImg) {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let introTimer = null;
+      const closeIntro = () => {
+        clearTimeout(introTimer);
+        introLoader.classList.add("is-opening");
+        setTimeout(() => { introLoader.hidden = true; }, reducedMotion ? 50 : 820);
+      };
+      if (reducedMotion) {
+        introImg.src = "assets/naibi-logo.jpg";
+        introTimer = setTimeout(closeIntro, 600);
+      } else {
+        introTimer = setTimeout(closeIntro, 2650);
+      }
+      skipIntroBtn?.addEventListener("click", closeIntro);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !introLoader.hidden) closeIntro();
+      });
+    }
+
     if (sb) {
       const { data } = await sb.auth.getSession();
       currentUser = data.session?.user || null;
