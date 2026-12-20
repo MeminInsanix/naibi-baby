@@ -928,6 +928,11 @@ img {
   gap: 0.5rem;
 }
 
+.offer-input {
+  width: 110px;
+  padding: 0.35rem;
+}
+
 .admin-feedback {
   padding: 0.65rem 0.9rem;
   border-radius: 8px;

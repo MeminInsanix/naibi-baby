@@ -52,6 +52,17 @@
   const formatPrice = (amount) => `L ${Number(amount).toLocaleString("es-HN")}`;
   const getEffectivePrice = (p) => (p.offer_price && p.offer_price < p.price ? Number(p.offer_price) : Number(p.price));
 
+  const escapeHtml = (value) =>
+    String(value ?? "").replace(/[&<>"']/g, (ch) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch]
+    ));
+
+  const safeUrl = (url) => {
+    const raw = String(url ?? "").trim();
+    if (/^(https?:\/\/|assets\/)/i.test(raw)) return raw;
+    return "assets/naibi-logo.jpg";
+  };
+
   const getAvailableStock = (product) => Math.max(0, product.stock - (cart.get(product.id) || 0));
 
   const getStockInfo = (available) => {
@@ -228,13 +239,13 @@
       card.className = "product-card";
       card.innerHTML = `
         <div class="product-image-wrap">
-          <img src="${product.image}" alt="${product.name}" loading="lazy" />
-          ${badgeText ? `<span class="product-badge">${badgeText}</span>` : ""}
+          <img src="${escapeHtml(safeUrl(product.image))}" alt="${escapeHtml(product.name)}" loading="lazy" />
+          ${badgeText ? `<span class="product-badge">${escapeHtml(badgeText)}</span>` : ""}
         </div>
         <div class="product-body">
-          <span class="product-category">${product.category}</span>
-          <h3 class="product-title">${product.name}</h3>
-          <p class="product-desc">${product.description || ""}</p>
+          <span class="product-category">${escapeHtml(product.category)}</span>
+          <h3 class="product-title">${escapeHtml(product.name)}</h3>
+          <p class="product-desc">${escapeHtml(product.description || "")}</p>
           <div class="product-meta">
             <div class="product-price-wrap">
               <span class="product-price">${formatPrice(getEffectivePrice(product))}</span>
@@ -295,13 +306,13 @@
       itemEl.className = "cart-item";
       itemEl.innerHTML = `
         <div class="cart-item-info">
-          <h3>${product.name}</h3>
-          <p>${formatPrice(unitPrice)} c/u • Máx: ${product.stock}</p>
+          <h3>${escapeHtml(product.name)}</h3>
+          <p>${formatPrice(unitPrice)} c/u • Máx: ${Number(product.stock)}</p>
         </div>
         <div class="cart-item-controls">
-          <button type="button" class="qty-btn" aria-label="Disminuir cantidad de ${product.name}">-</button>
+          <button type="button" class="qty-btn" aria-label="Disminuir cantidad de ${escapeHtml(product.name)}">-</button>
           <span aria-label="Cantidad">${qty}</span>
-          <button type="button" class="qty-btn" aria-label="Aumentar cantidad de ${product.name}" ${qty >= product.stock ? "disabled" : ""}>+</button>
+          <button type="button" class="qty-btn" aria-label="Aumentar cantidad de ${escapeHtml(product.name)}" ${qty >= product.stock ? "disabled" : ""}>+</button>
         </div>
       `;
 
@@ -377,8 +388,8 @@
     ordersListEl.innerHTML = data
       .map((o) => {
         const date = new Date(o.created_at).toLocaleDateString("es-HN");
-        const summary = (o.items || []).map((i) => `${i.qty}x ${i.name}`).join(", ");
-        return `<div class="admin-row"><div><strong>${date} — ${formatPrice(o.total)}</strong><p>${summary} (${o.payment_method})</p></div></div>`;
+        const summary = (o.items || []).map((i) => `${Number(i.qty)}x ${escapeHtml(i.name)}`).join(", ");
+        return `<div class="admin-row"><div><strong>${escapeHtml(date)} — ${formatPrice(o.total)}</strong><p>${summary} (${escapeHtml(o.payment_method)})</p></div></div>`;
       })
       .join("");
   };
@@ -398,8 +409,8 @@
     adminProductsListEl.innerHTML = products
       .map((p) => `
         <div class="admin-row">
-          <div><strong>${p.name}</strong><br /><small>${p.category} · ${formatPrice(p.price)} · Stock: ${p.stock}</small></div>
-          <button type="button" class="btn-auth" data-delete-product="${p.id}">Eliminar</button>
+          <div><strong>${escapeHtml(p.name)}</strong><br /><small>${escapeHtml(p.category)} · ${formatPrice(p.price)} · Stock: ${Number(p.stock)}</small></div>
+          <button type="button" class="btn-auth" data-delete-product="${escapeHtml(p.id)}">Eliminar</button>
         </div>
       `)
       .join("");
@@ -418,10 +429,10 @@
     adminOffersListEl.innerHTML = products
       .map((p) => `
         <div class="admin-row">
-          <div><strong>${p.name}</strong><br /><small>Normal: ${formatPrice(p.price)} ${p.offer_price ? `· Oferta: ${formatPrice(p.offer_price)}` : ""}</small></div>
+          <div><strong>${escapeHtml(p.name)}</strong><br /><small>Normal: ${formatPrice(p.price)} ${p.offer_price ? `· Oferta: ${formatPrice(p.offer_price)}` : ""}</small></div>
           <div class="admin-row-actions">
-            <input type="number" min="1" placeholder="Oferta L" value="${p.offer_price || ""}" data-offer-input="${p.id}" style="width:110px;padding:0.35rem" />
-            <button type="button" class="btn-auth" data-save-offer="${p.id}">Aplicar</button>
+            <input type="number" min="1" placeholder="Oferta L" value="${p.offer_price ? Number(p.offer_price) : ""}" data-offer-input="${escapeHtml(p.id)}" class="offer-input" />
+            <button type="button" class="btn-auth" data-save-offer="${escapeHtml(p.id)}">Aplicar</button>
           </div>
         </div>
       `)
@@ -445,10 +456,10 @@
       ? announcements
           .map((a) => `
             <div class="admin-row">
-              <div><strong>[${a.type.toUpperCase()}]</strong> ${a.message} <small>(${a.active ? "Activo" : "Oculto"})</small></div>
+              <div><strong>[${escapeHtml(a.type).toUpperCase()}]</strong> ${escapeHtml(a.message)} <small>(${a.active ? "Activo" : "Oculto"})</small></div>
               <div class="admin-row-actions">
-                <button type="button" class="btn-auth" data-toggle-notice="${a.id}" data-active="${a.active}">${a.active ? "Ocultar" : "Activar"}</button>
-                <button type="button" class="btn-auth" data-delete-notice="${a.id}">Eliminar</button>
+                <button type="button" class="btn-auth" data-toggle-notice="${escapeHtml(a.id)}" data-active="${Boolean(a.active)}">${a.active ? "Ocultar" : "Activar"}</button>
+                <button type="button" class="btn-auth" data-delete-notice="${escapeHtml(a.id)}">Eliminar</button>
               </div>
             </div>
           `)
