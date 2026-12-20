@@ -418,8 +418,8 @@
     adminProductsListEl.querySelectorAll("[data-delete-product]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         if (!sb || !isAdmin()) return;
-        const { error } = await sb.from("products").delete().eq("id", btn.dataset.deleteProduct);
-        if (error) return showAdminFeedback("Error al eliminar producto.");
+        const { data, error } = await sb.from("products").delete().eq("id", btn.dataset.deleteProduct).select();
+        if (error || !data?.length) return showAdminFeedback("No se pudo eliminar el producto.");
         showAdminFeedback("Producto eliminado.");
         await loadData();
         renderAdminLists();
@@ -539,16 +539,20 @@
 
   // --- Data & Events ---
   const loadData = async () => {
+    let loadedFromSupabase = false;
     if (sb) {
       const [prodRes, annRes] = await Promise.all([
         sb.from("products").select("*").order("created_at", { ascending: false }),
         sb.from("announcements").select("*").order("created_at", { ascending: false })
       ]);
-      if (!prodRes.error && prodRes.data?.length) products = prodRes.data;
+      if (!prodRes.error) {
+        products = prodRes.data || [];
+        loadedFromSupabase = true;
+      }
       if (!annRes.error && annRes.data) announcements = annRes.data;
     }
 
-    if (products.length === 0) {
+    if (!loadedFromSupabase) {
       const response = await fetch("data/products.json");
       if (response.ok) products = await response.json();
     }
