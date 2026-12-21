@@ -367,6 +367,7 @@
       customerName ? `Hola, soy ${customerName}. Me gustaría realizar el siguiente pedido:` : "Hola, me gustaría realizar el siguiente pedido:"
     ];
     const itemsPayload = [];
+    const imageUrls = [];
     let total = 0;
 
     cart.forEach((qty, productId) => {
@@ -377,12 +378,14 @@
       total += subtotal;
       const productImg = (Array.isArray(product.images) && product.images.length ? product.images[0] : product.image);
       const absoluteImgUrl = new URL(safeUrl(productImg), window.location.origin).href;
+      imageUrls.push({ url: absoluteImgUrl, name: product.name });
       lines.push(`• ${qty}x ${product.name} (${formatPrice(subtotal)})\n  Foto: ${absoluteImgUrl}`);
       itemsPayload.push({ id: product.id, name: product.name, qty, unit_price: unitPrice });
     });
 
     lines.push(`\nTotal estimado: ${formatPrice(total)}`);
     lines.push(`Método de pago preferido: ${paymentMethodEl.value}`);
+    const orderText = lines.join("\n");
 
     if (sb && currentUser) {
       await sb.from("orders").insert({
@@ -395,7 +398,29 @@
       });
     }
 
-    const url = `https://wa.me/${SELLER_WHATSAPP}?text=${encodeURIComponent(lines.join("\n"))}`;
+    // En celulares compatibles, intenta compartir las fotos reales adjuntas junto al texto
+    if (navigator.share && navigator.canShare) {
+      try {
+        const files = (await Promise.all(
+          imageUrls.map(async (item, idx) => {
+            const res = await fetch(item.url);
+            if (!res.ok) return null;
+            const blob = await res.blob();
+            const ext = blob.type.split("/")[1] || "jpg";
+            return new File([blob], `producto-${idx + 1}.${ext}`, { type: blob.type || "image/jpeg" });
+          })
+        )).filter(Boolean);
+
+        if (files.length && navigator.canShare({ files, text: orderText })) {
+          await navigator.share({ files, text: orderText, title: "Pedido Naibi Baby" });
+          return;
+        }
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+      }
+    }
+
+    const url = `https://wa.me/${SELLER_WHATSAPP}?text=${encodeURIComponent(orderText)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
