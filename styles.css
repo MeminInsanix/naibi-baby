@@ -575,6 +575,10 @@ img {
   cursor: zoom-in;
 }
 
+.gallery-slide img {
+  pointer-events: none;
+}
+
 .gallery-counter {
   position: absolute;
   top: 0.75rem;
