@@ -323,6 +323,25 @@
     </div>
   </div>
 
+  <!-- Lightbox Vista Previa de Producto -->
+  <div id="product-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Vista previa de producto" hidden>
+    <div class="lightbox-panel">
+      <button type="button" class="lb-close" id="lb-close" aria-label="Cerrar vista previa">✕</button>
+      <div class="lb-stage" id="lb-stage">
+        <button type="button" class="lb-arrow lb-prev" id="lb-prev" aria-label="Foto anterior">‹</button>
+        <img id="lb-img" src="" alt="" />
+        <button type="button" class="lb-arrow lb-next" id="lb-next" aria-label="Siguiente foto">›</button>
+      </div>
+      <div class="lb-footer">
+        <div>
+          <strong id="lb-name"></strong>
+          <div id="lb-price" class="lb-price"></div>
+        </div>
+        <span class="lb-count" id="lb-count"></span>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>

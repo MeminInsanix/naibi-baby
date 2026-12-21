@@ -17,7 +17,6 @@
   let activeCategory = "Todas";
   let searchQuery = "";
   let currentUser = null;
-  let carouselTimer = null;
   const cart = new Map();
 
   const categoryFiltersEl = document.getElementById("category-filters");
@@ -223,10 +222,6 @@
     });
 
     productGridEl.innerHTML = "";
-    if (carouselTimer) {
-      clearInterval(carouselTimer);
-      carouselTimer = null;
-    }
     catalogStatusEl.textContent = `Mostrando ${filtered.length} productos.`;
 
     if (filtered.length === 0) {
@@ -234,21 +229,28 @@
       return;
     }
 
-    const carousels = [];
-
     filtered.forEach((product) => {
       const available = getAvailableStock(product);
       const stockInfo = getStockInfo(available);
       const hasOffer = product.offer_price && product.offer_price < product.price;
       const badgeText = hasOffer ? "Oferta" : product.badge;
       const productImages = (Array.isArray(product.images) && product.images.length ? product.images : [product.image]).map(safeUrl);
+      const hasMultiple = productImages.length > 1;
+      const slidesHtml = productImages
+        .map((imgSrc, i) => `<button type="button" class="gallery-slide" data-idx="${i}" aria-label="Ver foto ${i + 1} de ${escapeHtml(product.name)} en grande"><img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(product.name)}" loading="lazy" /></button>`)
+        .join("");
+      const dotsHtml = hasMultiple
+        ? `<div class="gallery-dots" aria-hidden="true">${productImages.map((_, i) => `<span class="dot${i === 0 ? " active" : ""}"></span>`).join("")}</div>`
+        : "";
 
       const card = document.createElement("article");
       card.className = "product-card";
       card.innerHTML = `
         <div class="product-image-wrap">
-          <img src="${escapeHtml(productImages[0])}" alt="${escapeHtml(product.name)}" loading="lazy" />
           ${badgeText ? `<span class="product-badge">${escapeHtml(badgeText)}</span>` : ""}
+          ${hasMultiple ? `<span class="gallery-counter">1 / ${productImages.length}</span>` : ""}
+          <div class="gallery-track">${slidesHtml}</div>
+          ${dotsHtml}
         </div>
         <div class="product-body">
           <span class="product-category">${escapeHtml(product.category)}</span>
@@ -267,22 +269,26 @@
         </div>
       `;
 
-      if (productImages.length > 1) {
-        carousels.push({ imgEl: card.querySelector("img"), images: productImages, index: 0 });
+      const track = card.querySelector(".gallery-track");
+      if (hasMultiple) {
+        const counter = card.querySelector(".gallery-counter");
+        const dots = card.querySelectorAll(".dot");
+        track.addEventListener("scroll", () => {
+          const idx = Math.round(track.scrollLeft / track.clientWidth);
+          counter.textContent = `${idx + 1} / ${productImages.length}`;
+          dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+        }, { passive: true });
       }
+
+      card.querySelectorAll(".gallery-slide").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openLightbox(product.name, formatPrice(getEffectivePrice(product)), productImages, Number(btn.dataset.idx));
+        });
+      });
 
       card.querySelector(".add-to-cart-btn").addEventListener("click", () => addToCart(product.id));
       productGridEl.appendChild(card);
     });
-
-    if (carousels.length > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      carouselTimer = setInterval(() => {
-        carousels.forEach((c) => {
-          c.index = (c.index + 1) % c.images.length;
-          c.imgEl.src = c.images[c.index];
-        });
-      }, 4000);
-    }
   };
 
   // --- Cart ---
@@ -628,12 +634,66 @@
   });
 
   document.addEventListener("keydown", (e) => {
+    if (!lbEl.hidden) {
+      if (e.key === "Escape") return closeLightbox();
+      if (e.key === "ArrowLeft") return stepLightbox(-1);
+      if (e.key === "ArrowRight") return stepLightbox(1);
+    }
     if (e.key === "Escape") {
       if (!cartDrawerEl.hidden) toggleCart(false);
       closeModal("orders-modal");
       closeModal("admin-modal");
     }
   });
+
+  // --- Lightbox Vista Previa Grande ---
+  const lbEl = document.getElementById("product-lightbox");
+  const lbImg = document.getElementById("lb-img");
+  const lbName = document.getElementById("lb-name");
+  const lbPrice = document.getElementById("lb-price");
+  const lbCount = document.getElementById("lb-count");
+  const lbPrev = document.getElementById("lb-prev");
+  const lbNext = document.getElementById("lb-next");
+  const lbClose = document.getElementById("lb-close");
+  const lbStage = document.getElementById("lb-stage");
+  let lbImages = [];
+  let lbIdx = 0;
+  let lbTouchX = 0;
+
+  const updateLightbox = () => {
+    lbImg.src = lbImages[lbIdx];
+    lbImg.alt = lbName.textContent;
+    lbCount.textContent = lbImages.length > 1 ? `${lbIdx + 1} / ${lbImages.length}` : "";
+    lbPrev.hidden = lbImages.length <= 1;
+    lbNext.hidden = lbImages.length <= 1;
+  };
+
+  const openLightbox = (name, price, imgs, startIdx) => {
+    lbImages = imgs;
+    lbIdx = startIdx;
+    lbName.textContent = name;
+    lbPrice.textContent = price;
+    updateLightbox();
+    lbEl.hidden = false;
+    lbClose.focus();
+  };
+
+  const closeLightbox = () => { lbEl.hidden = true; };
+  const stepLightbox = (delta) => {
+    if (lbImages.length <= 1) return;
+    lbIdx = (lbIdx + delta + lbImages.length) % lbImages.length;
+    updateLightbox();
+  };
+
+  lbPrev?.addEventListener("click", () => stepLightbox(-1));
+  lbNext?.addEventListener("click", () => stepLightbox(1));
+  lbClose?.addEventListener("click", closeLightbox);
+  lbEl?.addEventListener("click", (e) => { if (e.target === lbEl) closeLightbox(); });
+  lbStage?.addEventListener("touchstart", (e) => { lbTouchX = e.changedTouches[0].clientX; }, { passive: true });
+  lbStage?.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - lbTouchX;
+    if (Math.abs(dx) > 40) stepLightbox(dx < 0 ? 1 : -1);
+  }, { passive: true });
 
   const medallionBtn = document.getElementById("logo-medallion");
   const heroBubble = document.getElementById("hero-bubble");
