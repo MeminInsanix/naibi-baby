@@ -1,6 +1,6 @@
 (() => {
   const cfg = window.NAIBI_CONFIG || {};
-  const SELLER_WHATSAPP = cfg.SELLER_WHATSAPP || "50400000000";
+  const SELLER_WHATSAPP = cfg.SELLER_WHATSAPP || "50433808720";
   const ADMIN_EMAIL = (cfg.ADMIN_EMAIL || "").toLowerCase();
   const isSupabaseConfigured =
     cfg.SUPABASE_URL &&
@@ -375,7 +375,9 @@
       const unitPrice = getEffectivePrice(product);
       const subtotal = unitPrice * qty;
       total += subtotal;
-      lines.push(`• ${qty}x ${product.name} (${formatPrice(subtotal)})`);
+      const productImg = (Array.isArray(product.images) && product.images.length ? product.images[0] : product.image);
+      const absoluteImgUrl = new URL(safeUrl(productImg), window.location.origin).href;
+      lines.push(`• ${qty}x ${product.name} (${formatPrice(subtotal)})\n  Foto: ${absoluteImgUrl}`);
       itemsPayload.push({ id: product.id, name: product.name, qty, unit_price: unitPrice });
     });
 
