@@ -1,7 +1,7 @@
 (() => {
   const cfg = window.NAIBI_CONFIG || {};
   const SELLER_WHATSAPP = cfg.SELLER_WHATSAPP || "50433808720";
-  const ADMIN_EMAIL = (cfg.ADMIN_EMAIL || "").toLowerCase();
+  const ADMIN_EMAILS = (cfg.ADMIN_EMAILS || (cfg.ADMIN_EMAIL ? [cfg.ADMIN_EMAIL] : [])).map((e) => e.toLowerCase());
   const isSupabaseConfigured =
     cfg.SUPABASE_URL &&
     cfg.SUPABASE_ANON_KEY &&
@@ -48,7 +48,7 @@
   const adminOffersListEl = document.getElementById("admin-offers-list");
   const adminNoticesListEl = document.getElementById("admin-notices-list");
 
-  const isAdmin = () => Boolean(currentUser?.email && currentUser.email.toLowerCase() === ADMIN_EMAIL);
+  const isAdmin = () => Boolean(currentUser?.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase()));
   const formatPrice = (amount) => `L ${Number(amount).toLocaleString("es-HN")}`;
   const getEffectivePrice = (p) => (p.offer_price && p.offer_price < p.price ? Number(p.offer_price) : Number(p.price));
 

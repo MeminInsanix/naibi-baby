@@ -50,8 +50,8 @@ create policy "Lectura publica de productos"
 
 create policy "Solo admin modifica productos"
   on public.products for all
-  using ((auth.jwt() ->> 'email') = 'guillermonunezramos11@gmail.com')
-  with check ((auth.jwt() ->> 'email') = 'guillermonunezramos11@gmail.com');
+  using ((auth.jwt() ->> 'email') in ('guillermonunezramos11@gmail.com', 'naibibabyhn@gmail.com'))
+  with check ((auth.jwt() ->> 'email') in ('guillermonunezramos11@gmail.com', 'naibibabyhn@gmail.com'));
 
 -- Políticas para AVISOS: todos leen, solo el correo admin escribe
 create policy "Lectura publica de avisos"
@@ -59,13 +59,13 @@ create policy "Lectura publica de avisos"
 
 create policy "Solo admin modifica avisos"
   on public.announcements for all
-  using ((auth.jwt() ->> 'email') = 'guillermonunezramos11@gmail.com')
-  with check ((auth.jwt() ->> 'email') = 'guillermonunezramos11@gmail.com');
+  using ((auth.jwt() ->> 'email') in ('guillermonunezramos11@gmail.com', 'naibibabyhn@gmail.com'))
+  with check ((auth.jwt() ->> 'email') in ('guillermonunezramos11@gmail.com', 'naibibabyhn@gmail.com'));
 
 -- Políticas para PEDIDOS: cada usuario ve/crea los suyos; el admin ve todos
 create policy "Usuarios ven sus propios pedidos"
   on public.orders for select
-  using (auth.uid() = user_id or (auth.jwt() ->> 'email') = 'guillermonunezramos11@gmail.com');
+  using (auth.uid() = user_id or (auth.jwt() ->> 'email') in ('guillermonunezramos11@gmail.com', 'naibibabyhn@gmail.com'));
 
 create policy "Usuarios autenticados crean sus pedidos"
   on public.orders for insert
@@ -84,5 +84,5 @@ create policy "Solo admin sube imagenes"
   on storage.objects for insert
   with check (
     bucket_id = 'product-images'
-    and (auth.jwt() ->> 'email') = 'guillermonunezramos11@gmail.com'
+    and (auth.jwt() ->> 'email') in ('guillermonunezramos11@gmail.com', 'naibibabyhn@gmail.com')
   );
