@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Naibi Baby — Desde recién nacidos hasta los 5 años | Honduras</title>
+  <title>Naibi Baby — Desde Recién Nacidos hasta 7 años | Honduras</title>
   <link rel="icon" type="image/png" href="assets/favicon-lamb.png" />
   <link rel="apple-touch-icon" href="assets/favicon-lamb.png" />
-  <meta name="description" content="Naibi Baby (@naibibaby.hn). Productos para bebés y mamás desde recién nacidos hasta los 5 años. Envíos a toda Honduras." />
-  <meta property="og:title" content="Naibi Baby — Desde recién nacidos hasta los 5 años" />
-  <meta property="og:description" content="Ropa adorable, lactancia, juguetes Montessori y accesorios con envíos a toda Honduras." />
+  <meta name="description" content="Naibi Baby (@naibibaby.hn). Esenciales para la Primera Infancia, desde recién nacidos hasta 7 años. Envíos a toda Honduras." />
+  <meta property="og:title" content="Naibi Baby — Desde Recién Nacidos hasta 7 años" />
+  <meta property="og:description" content="Esenciales para la Primera Infancia. Envíos a toda Honduras." />
   <meta property="og:image" content="https://www.naibibaby.com/assets/naibi-logo.jpg" />
   <meta property="og:url" content="https://www.naibibaby.com/" />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Animación de carga Naibi Baby -->
@@ -116,13 +116,13 @@
 
         <div class="hero-content">
           <p class="hero-eyebrow">Tienda en Honduras · Est. 2024</p>
-          <h1 id="hero-title">Naibi Baby: Desde recién nacidos hasta los 5 años</h1>
+          <h1 id="hero-title">Naibi Baby: Desde Recién Nacidos hasta 7 años</h1>
           <p class="hero-subtitle">
-            Ropa adorable, artículos de lactancia, juguetes Montessori y accesorios con envíos a toda Honduras.
+            Esenciales para la Primera Infancia.
           </p>
           <div class="hero-actions">
             <a href="#catalogo" class="btn btn-primary">Explorar catálogo</a>
-            <a href="https://www.tiktok.com/@naibibaby.hn" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Ver en TikTok @naibibaby.hn</a>
+            <a href="https://www.instagram.com/naibibaby.hn/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">Ver en Instagram @naibibaby.hn</a>
           </div>
         </div>
       </div>
@@ -180,8 +180,8 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p><strong>Naibi Baby</strong> — Desde recién nacidos hasta los 5 años.</p>
-      <p class="footer-note">📦 Envíos a toda Honduras • <a href="https://www.tiktok.com/@naibibaby.hn" target="_blank" rel="noopener noreferrer">TikTok @naibibaby.hn</a></p>
+      <p><strong>Naibi Baby</strong> — Desde Recién Nacidos hasta 7 años.</p>
+      <p class="footer-note">📦 Envíos a toda Honduras • <a href="https://www.instagram.com/naibibaby.hn/" target="_blank" rel="noopener noreferrer">Instagram @naibibaby.hn</a></p>
     </div>
   </footer>
 
@@ -248,7 +248,7 @@
         <!-- Tab: Productos -->
         <section id="admin-tab-products" class="admin-tab-panel">
           <form id="admin-product-form" class="admin-form">
-            <h3>Agregar nuevo producto</h3>
+            <h3 id="admin-product-form-title">Agregar nuevo producto</h3>
             <div class="form-grid">
               <label>Nombre
                 <input type="text" name="name" required placeholder="Ej. Romper floral algodón" />
@@ -280,7 +280,10 @@
                 <input type="text" name="image_url" placeholder="https://..., https://..." />
               </label>
             </div>
-            <button type="submit" class="btn btn-primary">Guardar producto</button>
+            <div class="admin-row-actions">
+              <button type="submit" id="admin-product-submit" class="btn btn-primary">Guardar producto</button>
+              <button type="button" id="admin-cancel-edit" class="btn btn-secondary" hidden>Cancelar edición</button>
+            </div>
           </form>
 
           <hr class="admin-divider" />
@@ -343,7 +346,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

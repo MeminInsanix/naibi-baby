@@ -47,6 +47,10 @@
   const adminProductsListEl = document.getElementById("admin-products-list");
   const adminOffersListEl = document.getElementById("admin-offers-list");
   const adminNoticesListEl = document.getElementById("admin-notices-list");
+  const adminProductFormTitle = document.getElementById("admin-product-form-title");
+  const adminProductSubmitBtn = document.getElementById("admin-product-submit");
+  const adminCancelEditBtn = document.getElementById("admin-cancel-edit");
+  let editingProductId = null;
 
   const isAdmin = () => Boolean(currentUser?.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase()));
   const formatPrice = (amount) => `L ${Number(amount).toLocaleString("es-HN")}`;
@@ -459,15 +463,50 @@
     });
   });
 
+  const resetProductForm = () => {
+    editingProductId = null;
+    adminProductForm?.reset();
+    if (adminProductFormTitle) adminProductFormTitle.textContent = "Agregar nuevo producto";
+    if (adminProductSubmitBtn) adminProductSubmitBtn.textContent = "Guardar producto";
+    if (adminCancelEditBtn) adminCancelEditBtn.hidden = true;
+  };
+
+  adminCancelEditBtn?.addEventListener("click", resetProductForm);
+
   const renderAdminLists = () => {
     adminProductsListEl.innerHTML = products
       .map((p) => `
         <div class="admin-row">
           <div><strong>${escapeHtml(p.name)}</strong><br /><small>${escapeHtml(p.category)} · ${formatPrice(p.price)} · Stock: ${Number(p.stock)}</small></div>
-          <button type="button" class="btn-auth" data-delete-product="${escapeHtml(p.id)}">Eliminar</button>
+          <div class="admin-row-actions">
+            <button type="button" class="btn-auth" data-edit-product="${escapeHtml(p.id)}">Editar</button>
+            <button type="button" class="btn-auth" data-delete-product="${escapeHtml(p.id)}">Eliminar</button>
+          </div>
         </div>
       `)
       .join("");
+
+    adminProductsListEl.querySelectorAll("[data-edit-product]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = products.find((item) => String(item.id) === btn.dataset.editProduct);
+        if (!p || !adminProductForm) return;
+        editingProductId = p.id;
+        adminProductForm.elements.name.value = p.name || "";
+        adminProductForm.elements.category.value = p.category || "";
+        adminProductForm.elements.price.value = p.price ?? "";
+        adminProductForm.elements.offer_price.value = p.offer_price ?? "";
+        adminProductForm.elements.stock.value = p.stock ?? 0;
+        adminProductForm.elements.badge.value = p.badge || "";
+        adminProductForm.elements.description.value = p.description || "";
+        const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
+        adminProductForm.elements.image_url.value = imgs.join(", ");
+        adminProductForm.elements.image_file.value = "";
+        if (adminProductFormTitle) adminProductFormTitle.textContent = `Editando: ${p.name}`;
+        if (adminProductSubmitBtn) adminProductSubmitBtn.textContent = "Guardar cambios";
+        if (adminCancelEditBtn) adminCancelEditBtn.hidden = false;
+        adminProductForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
 
     adminProductsListEl.querySelectorAll("[data-delete-product]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -557,12 +596,12 @@
 
     const rawUrls = (fd.get("image_url") || "").toString();
     rawUrls.split(/[\s,]+/).map((u) => u.trim()).filter(Boolean).forEach((u) => {
-      if (/^https?:\/\//i.test(u)) imagesList.push(u);
+      if (/^(https?:\/\/|assets\/)/i.test(u)) imagesList.push(u);
     });
 
     if (imagesList.length === 0) return showAdminFeedback("Sube al menos una foto o pega un enlace válido.");
 
-    const { error } = await sb.from("products").insert({
+    const payload = {
       name: fd.get("name"),
       category: fd.get("category"),
       price: Number(fd.get("price")),
@@ -572,11 +611,16 @@
       description: fd.get("description") || "",
       image: imagesList[0],
       images: imagesList
-    });
+    };
+
+    const { error } = editingProductId
+      ? await sb.from("products").update(payload).eq("id", editingProductId)
+      : await sb.from("products").insert(payload);
 
     if (error) return showAdminFeedback("Error al guardar producto.");
-    adminProductForm.reset();
-    showAdminFeedback(`Producto agregado con ${imagesList.length} foto(s).`);
+    const wasEditing = Boolean(editingProductId);
+    resetProductForm();
+    showAdminFeedback(wasEditing ? `Producto actualizado (${imagesList.length} foto(s)).` : `Producto agregado con ${imagesList.length} foto(s).`);
     await loadData();
     renderAdminLists();
   });
