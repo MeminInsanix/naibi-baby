@@ -199,7 +199,7 @@
 
   // --- Catalog ---
   const renderCategories = () => {
-    const categories = ["Todas", ...new Set(products.map((p) => p.category))];
+    const categories = ["Todas", ...new Set(products.map((p) => (p.category || "").trim()).filter(Boolean))];
     categoryFiltersEl.innerHTML = "";
     categories.forEach((category) => {
       const btn = document.createElement("button");
@@ -211,6 +211,8 @@
         activeCategory = category;
         renderCategories();
         renderProducts();
+        const activeBtn = categoryFiltersEl.querySelector('[aria-pressed="true"]');
+        activeBtn?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
       });
       categoryFiltersEl.appendChild(btn);
     });
@@ -219,12 +221,13 @@
   const renderProducts = () => {
     const query = searchQuery.trim().toLowerCase();
     const filtered = products.filter((p) => {
-      const matchesCategory = activeCategory === "Todas" || p.category === activeCategory;
+      const cat = (p.category || "").trim();
+      const matchesCategory = activeCategory === "Todas" || cat === activeCategory;
       const matchesSearch =
         !query ||
         p.name.toLowerCase().includes(query) ||
         (p.description || "").toLowerCase().includes(query) ||
-        p.category.toLowerCase().includes(query);
+        cat.toLowerCase().includes(query);
       return matchesCategory && matchesSearch;
     });
 
