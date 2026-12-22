@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Animación de carga Naibi Baby -->
@@ -272,8 +272,13 @@
             <label>Descripción
               <textarea name="description" rows="2" placeholder="Detalles de talla, material..."></textarea>
             </label>
+            <div id="admin-image-manager" class="image-manager" hidden>
+              <strong>Fotos actuales del producto</strong>
+              <div id="admin-image-list" class="image-manager-list"></div>
+              <small class="image-manager-hint">La primera foto es la portada. Elimina las que no quieras y guarda los cambios.</small>
+            </div>
             <div class="form-grid">
-              <label>Subir foto(s) del producto
+              <label>Agregar foto(s) nueva(s)
                 <input type="file" name="image_file" accept="image/*" multiple />
               </label>
               <label>O pegar enlace(s) de imagen (separados por coma)
@@ -346,7 +351,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

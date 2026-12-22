@@ -50,7 +50,10 @@
   const adminProductFormTitle = document.getElementById("admin-product-form-title");
   const adminProductSubmitBtn = document.getElementById("admin-product-submit");
   const adminCancelEditBtn = document.getElementById("admin-cancel-edit");
+  const adminImageManagerEl = document.getElementById("admin-image-manager");
+  const adminImageListEl = document.getElementById("admin-image-list");
   let editingProductId = null;
+  let editingImages = [];
 
   const isAdmin = () => Boolean(currentUser?.email && ADMIN_EMAILS.includes(currentUser.email.toLowerCase()));
   const formatPrice = (amount) => `L ${Number(amount).toLocaleString("es-HN")}`;
@@ -463,8 +466,38 @@
     });
   });
 
+  const renderImageManager = () => {
+    if (!adminImageManagerEl || !adminImageListEl) return;
+    adminImageManagerEl.hidden = !editingProductId;
+    adminImageListEl.innerHTML = editingImages
+      .map((src, i) => `
+        <div class="image-thumb">
+          <img src="${escapeHtml(safeUrl(src))}" alt="Foto ${i + 1} del producto" />
+          ${i === 0 ? '<span class="image-thumb-cover">Portada</span>' : `<button type="button" class="image-thumb-cover-btn" data-cover-image="${i}" aria-label="Hacer portada la foto ${i + 1}">Portada</button>`}
+          <button type="button" class="image-thumb-remove" data-remove-image="${i}" aria-label="Eliminar foto ${i + 1}">✕</button>
+        </div>
+      `)
+      .join("") || '<p class="cart-empty">Este producto no tiene fotos. Agrega al menos una.</p>';
+
+    adminImageListEl.querySelectorAll("[data-remove-image]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editingImages.splice(Number(btn.dataset.removeImage), 1);
+        renderImageManager();
+      });
+    });
+    adminImageListEl.querySelectorAll("[data-cover-image]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [img] = editingImages.splice(Number(btn.dataset.coverImage), 1);
+        editingImages.unshift(img);
+        renderImageManager();
+      });
+    });
+  };
+
   const resetProductForm = () => {
     editingProductId = null;
+    editingImages = [];
+    renderImageManager();
     adminProductForm?.reset();
     if (adminProductFormTitle) adminProductFormTitle.textContent = "Agregar nuevo producto";
     if (adminProductSubmitBtn) adminProductSubmitBtn.textContent = "Guardar producto";
@@ -499,8 +532,10 @@
         adminProductForm.elements.badge.value = p.badge || "";
         adminProductForm.elements.description.value = p.description || "";
         const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image ? [p.image] : []);
-        adminProductForm.elements.image_url.value = imgs.join(", ");
+        editingImages = [...imgs];
+        adminProductForm.elements.image_url.value = "";
         adminProductForm.elements.image_file.value = "";
+        renderImageManager();
         if (adminProductFormTitle) adminProductFormTitle.textContent = `Editando: ${p.name}`;
         if (adminProductSubmitBtn) adminProductSubmitBtn.textContent = "Guardar cambios";
         if (adminCancelEditBtn) adminCancelEditBtn.hidden = false;
@@ -583,7 +618,7 @@
     e.preventDefault();
     if (!sb || !isAdmin()) return;
     const fd = new FormData(adminProductForm);
-    const imagesList = [];
+    const imagesList = editingProductId ? [...editingImages] : [];
 
     const files = adminProductForm.querySelector('input[name="image_file"]')?.files || [];
     for (const file of files) {
